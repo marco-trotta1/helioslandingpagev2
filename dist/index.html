@@ -893,7 +893,7 @@
         <div class="acreage-copy">
           <span class="eyebrow">In the field</span>
           <h2 class="acreage-title" id="footprint-title">
-            <span class="acreage-number">10,000+</span>
+            <span class="acreage-number" data-count="10000" data-suffix="+">10,000+</span>
             <span class="acreage-unit">active acres</span>
           </h2>
           <a class="acreage-link" href="#quote">Request a quote</a>
@@ -1220,6 +1220,41 @@
       document.querySelectorAll('.stitch').forEach(function(el){ stitchIO.observe(el); });
     } else {
       document.querySelectorAll('.stitch').forEach(function(el){ el.classList.add('in'); });
+    }
+
+    /* count the acreage figure up when it scrolls into view.
+       the element ships with its final value, so no JS and no
+       IntersectionObserver both leave the real number on screen. */
+    if(supportsReveal){
+      var countReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var countEls = document.querySelectorAll('[data-count]');
+      if(countEls.length && !countReduce){
+        var fmtCount = function(n, suffix){
+          return Math.round(n).toLocaleString('en-US') + (suffix || '');
+        };
+        var runCount = function(el){
+          var target = parseFloat(el.getAttribute('data-count'));
+          var suffix = el.getAttribute('data-suffix') || '';
+          var dur = 1400, start = null;
+          var step = function(ts){
+            if(start === null) start = ts;
+            var p = Math.min(1, (ts - start) / dur);
+            el.textContent = fmtCount(target * (1 - Math.pow(1 - p, 3)), suffix);
+            if(p < 1) requestAnimationFrame(step);
+            else el.textContent = fmtCount(target, suffix);
+          };
+          requestAnimationFrame(step);
+        };
+        var countIO = new IntersectionObserver(function(entries){
+          entries.forEach(function(e){
+            if(e.isIntersecting){ runCount(e.target); countIO.unobserve(e.target); }
+          });
+        }, { threshold: 0.6 });
+        countEls.forEach(function(el){
+          el.textContent = fmtCount(0, el.getAttribute('data-suffix') || '');
+          countIO.observe(el);
+        });
+      }
     }
 
 

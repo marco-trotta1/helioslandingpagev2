@@ -42,7 +42,7 @@ describe("public SEO assets", () => {
     const html = read("index.html");
 
     expect(html).toContain('<section class="acreage" id="footprint" aria-labelledby="footprint-title">');
-    expect(html).toContain('<span class="acreage-number">10,000+</span>');
+    expect(html).toContain('<span class="acreage-number" data-count="10000" data-suffix="+">10,000+</span>');
     expect(html).toContain('<a class="acreage-link" href="#quote">Request a quote</a>');
     expect(html).not.toContain("Helios is active across 10,000 acres.");
   });
